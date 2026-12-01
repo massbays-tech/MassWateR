@@ -154,8 +154,9 @@ utilMWRsheet <- function(datin, rawdata = TRUE){
              )
     )
 
-    # separate values from units using space for columns, make tidy
-    out$`Field Duplicates` <- out$`Field Duplicates` %>% 
+    # An absent category contributes no sheet. Format only tables with observations.
+    out$`Field Duplicates` <- if (!is.null(out$`Field Duplicates`))
+      out$`Field Duplicates` %>%
       tidyr::separate(`Initial Result`, into = c('Initial Result', 'Initial Units'), sep = '\\s+', extra = 'merge', fill = 'left') %>% 
       tidyr::separate(`Dup. Result`, into = c('Dup. Result', 'Dup. Result Units'), sep = '\\s+', extra = 'merge', fill = 'left') %>%
       tidyr::separate(`Diff./RPD`, into = c('Diff./RPD', 'Diff./RPD Units'), sep = '\\s+', extra = 'merge', fill = 'left') %>% 
@@ -166,7 +167,8 @@ utilMWRsheet <- function(datin, rawdata = TRUE){
       tidyr::fill(Parameter) %>% 
       dplyr::filter(paramna) %>% 
       dplyr::select(-paramna)
-    out$`Lab Duplicates` <- out$`Lab Duplicates` %>% 
+    out$`Lab Duplicates` <- if (!is.null(out$`Lab Duplicates`))
+      out$`Lab Duplicates` %>%
       tidyr::separate(`Initial Result`, into = c('Initial Result', 'Initial Units'), sep = '\\s+', extra = 'merge', fill = 'left') %>% 
       tidyr::separate(`Dup. Result`, into = c('Dup. Result', 'Dup. Result Units'), sep = '\\s+', extra = 'merge', fill = 'left') %>%
       tidyr::separate(`Diff./RPD`, into = c('Diff./RPD', 'Diff./RPD Units'), sep = '\\s+', extra = 'merge', fill = 'left') %>% 
@@ -177,7 +179,8 @@ utilMWRsheet <- function(datin, rawdata = TRUE){
       tidyr::fill(Parameter) %>% 
       dplyr::filter(paramna) %>% 
       dplyr::select(-paramna)
-    out$`Field Blanks` <- out$`Field Blanks` %>% 
+    out$`Field Blanks` <- if (!is.null(out$`Field Blanks`))
+      out$`Field Blanks` %>%
       tidyr::separate(`Result`, into = c('Result', 'Result Units'), sep = '\\s+', extra = 'merge', fill = 'left') %>% 
       tidyr::separate(`Threshold`, into = c('Threshold', 'Threshold Units'), sep = '\\s+', extra = 'merge', fill = 'left') %>%
       dplyr::mutate(
@@ -187,7 +190,8 @@ utilMWRsheet <- function(datin, rawdata = TRUE){
       tidyr::fill(Parameter) %>% 
       dplyr::filter(paramna) %>% 
       dplyr::select(-paramna)
-    out$`Lab Blanks` <- out$`Lab Blanks` %>% 
+    out$`Lab Blanks` <- if (!is.null(out$`Lab Blanks`))
+      out$`Lab Blanks` %>%
       tidyr::separate(`Result`, into = c('Result', 'Result Units'), sep = '\\s+', extra = 'merge', fill = 'left') %>% 
       tidyr::separate(`Threshold`, into = c('Threshold', 'Threshold Units'), sep = '\\s+', extra = 'merge', fill = 'left') %>%
       dplyr::mutate(
@@ -197,7 +201,8 @@ utilMWRsheet <- function(datin, rawdata = TRUE){
       tidyr::fill(Parameter) %>% 
       dplyr::filter(paramna) %>% 
       dplyr::select(-paramna)
-    out$`Lab Spikes - Instrument Checks` <- out$`Lab Spikes - Instrument Checks` %>% 
+    out$`Lab Spikes - Instrument Checks` <- if (!is.null(out$`Lab Spikes - Instrument Checks`))
+      out$`Lab Spikes - Instrument Checks` %>%
       dplyr::mutate(`Diff./Accuracy` = gsub('\\%$', ' %', `Diff./Accuracy`)) %>%
       tidyr::separate(`Spike/Standard`, into = c('Spike/Standard', 'Spike/Standard Units'), sep = '\\s+', extra = 'merge', fill = 'left') %>% 
       tidyr::separate(`Result`, into = c('Result', 'Result Units'), sep = '\\s+', extra = 'merge', fill = 'left') %>%
