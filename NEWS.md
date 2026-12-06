@@ -1,6 +1,7 @@
 # MassWateR 2.2.1.9000
 
 * Removed the `"CartoDB.*"` base map options from `anlzMWRmap()` because the tiles now render with an API key watermark
+* Fixed `utilMWRhttpgrace()` leaving a connection open on every successful download. Each file is now downloaded once instead of twice, and its graceful failure behavior is unchanged
 
 # MassWateR 2.2.1
 

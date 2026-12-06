@@ -44,11 +44,16 @@ utilMWRhttpgrace <- function(remote_file){
     return(invisible(NULL))
   }
   
-  # load if clean
-  load(url(resp$url))
-  
-  out <- get(gsub('\\.RData$', '', basename(resp$url)))
-  
+  # load if clean, from the response already downloaded
+  tmp <- tempfile(fileext = '.RData')
+  on.exit(unlink(tmp), add = TRUE)
+  writeBin(httr::content(resp, as = 'raw'), tmp)
+
+  env <- new.env()
+  load(tmp, envir = env)
+
+  out <- get(gsub('\\.RData$', '', basename(resp$url)), envir = env)
+
   return(out)
   
 }
