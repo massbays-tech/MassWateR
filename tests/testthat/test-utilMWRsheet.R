@@ -57,3 +57,20 @@ test_that("Checking output format type as list", {
   expect_type(result, 'list')
   expect_length(result, 7)
 })
+
+test_that("missing optional QC categories leave the remaining worksheets intact", {
+  complete <- utilMWRsheet(datin)
+  missing <- datin
+  missing$indflddup <- NULL
+  missing$indlabblk <- NULL
+  partial <- utilMWRsheet(missing)
+  expect_identical(partial, complete[!names(complete) %in% c('Field Duplicates', 'Lab Blanks')])
+
+  workbook <- tempfile(fileext = '.xlsx')
+  on.exit(unlink(workbook))
+  writexl::write_xlsx(partial, workbook)
+  expect_identical(readxl::excel_sheets(workbook), names(partial))
+
+  missing[c('indlabdup', 'indfldblk', 'indlabins')] <- NULL
+  expect_identical(utilMWRsheet(missing), utilMWRsheet(datin, rawdata = FALSE))
+})
