@@ -10,6 +10,11 @@
   leaving a connection open on every successful download. Each file is
   now downloaded once instead of twice, and its graceful failure
   behavior is unchanged
+- [`anlzMWRmap()`](https://massbays-tech.github.io/MassWateR/reference/anlzMWRmap.md)
+  now draws base map tiles as a single image instead of with tidyterra,
+  which uses about a third of the memory for the same map. The
+  appearance of the map is unchanged. The tidyterra dependency is
+  replaced with terra, which maptiles already uses
 
 ## MassWateR 2.2.1
 
