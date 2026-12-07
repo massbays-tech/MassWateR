@@ -143,3 +143,28 @@ test_that("Checking useapi = TRUE with NULL returns from API", {
   expect_s3_class(result, 'ggplot')
 })
 
+
+test_that("Checking base map tiles are drawn as one image, with missing cells transparent", {
+  # fake tiles covering the example sites, 4 x 5 cells with one missing cell
+  tls <- terra::rast(nrows = 4, ncols = 5, nlyrs = 3, xmin = -72, xmax = -71, ymin = 42, ymax = 43, crs = 'EPSG:4326')
+  terra::values(tls) <- cbind(1:20 * 10, 255, 0)
+  tls[1, 1] <- c(NA, NA, NA)
+  terra::RGB(tls) <- 1:3
+  mockery::stub(anlzMWRmap, "maptiles::get_tiles", function(...) tls)
+  
+  result <- anlzMWRmap(res = tst$resdat, param = 'DO', acc = tst$accdat, sit = tst$sitdat, warn = FALSE, addwater = NULL, maptype = 'OpenStreetMap')
+  
+  lyr <- result$layers[[1]]
+  expect_s3_class(lyr$geom, 'GeomRasterAnn')
+  expect_equal(unlist(lyr$geom_params[c('xmin', 'xmax', 'ymin', 'ymax')]), c(xmin = -72, xmax = -71, ymin = 42, ymax = 43))
+  
+  img <- as.matrix(lyr$geom_params$raster)
+  expect_equal(dim(img), c(4, 5))
+  expect_equal(substr(img[1, 1], 8, 9), '00') # missing cell is transparent
+  expect_equal(toupper(img[1, 2]), '#14FF00FF') # cell values kept, red 20 green 255 blue 0
+  
+  # the plot still builds and draws
+  grDevices::pdf(NULL)
+  on.exit(grDevices::dev.off(), add = TRUE)
+  expect_silent(ggplot2::ggplot_gtable(ggplot2::ggplot_build(result)))
+})

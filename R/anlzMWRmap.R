@@ -162,9 +162,23 @@ anlzMWRmap<- function(res = NULL, param, acc = NULL, sit = NULL, fset = NULL, si
                                     "Esri.OceanBasemap", "Esri.NatGeoWorldMap", "Esri.WorldGrayCanvas"))
     
     tls <- maptiles::get_tiles(dat_ext, provider = maptype, zoom = zoom, )
-    
-    m <- m + 
-      tidyterra::geom_spatraster_rgb(data = tls, maxcell = 1e8)
+
+    # draw the tiles as a single image, which needs much less memory than a
+    # layer with one row per pixel, missing cells are transparent
+    rgbl <- terra::RGB(tls)
+    if(is.null(rgbl))
+      rgbl <- 1:3
+    tlsarr <- terra::as.array(tls[[rgbl]]) / 255
+    tlsna <- is.na(tlsarr[, , 1]) | is.na(tlsarr[, , 2]) | is.na(tlsarr[, , 3])
+    if(any(tlsna)){
+      tlsarr[is.na(tlsarr)] <- 0
+      tlsarr <- array(c(tlsarr, as.numeric(!tlsna)), dim = c(dim(tlsna), 4))
+    }
+    tlsext <- as.vector(terra::ext(tls))
+
+    m <- m +
+      ggplot2::annotation_raster(tlsarr, xmin = tlsext[['xmin']], xmax = tlsext[['xmax']],
+                                 ymin = tlsext[['ymin']], ymax = tlsext[['ymax']])
 
   }
 
