@@ -15,6 +15,11 @@
   which uses about a third of the memory for the same map. The
   appearance of the map is unchanged. The tidyterra dependency is
   replaced with terra, which maptiles already uses
+- Fixed an “object ‘paramsMWR’ not found” error when MassWateR is used
+  by another package without being attached with
+  [`library()`](https://rdrr.io/r/base/library.html). Package functions
+  now refer to the `paramsMWR` and `thresholdMWR` datasets with
+  `MassWateR::`
 
 ## MassWateR 2.2.1
 
