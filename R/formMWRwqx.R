@@ -28,8 +28,8 @@ formMWRwqx <- function(wqxdat){
   # convert all characteristic names to simple
   out <- dplyr::mutate(wqxdat,
                        Parameter = ifelse(
-                         Parameter %in% paramsMWR$`WQX Parameter`,
-                         paramsMWR$`Simple Parameter`[match(Parameter, paramsMWR$`WQX Parameter`)], 
+                         Parameter %in% MassWateR::paramsMWR$`WQX Parameter`,
+                         MassWateR::paramsMWR$`Simple Parameter`[match(Parameter, MassWateR::paramsMWR$`WQX Parameter`)], 
                          Parameter
                        )
     )

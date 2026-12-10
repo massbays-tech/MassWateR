@@ -49,7 +49,7 @@ checkMWRacc <- function(accdat, warn = TRUE){
                "character", "character", "character")
   # 00b1 is plus/minus, 2265 is greater than or equal to, 2264 is less than or equal to 
   colsym <- c('<=', '<', '>=', '>', '\u00b1', '\u2265', '\u2264', '%', 'AQL', 'BDL', 'log', 'all')
-  chntyp <- sort(unique(c(paramsMWR$`Simple Parameter`, paramsMWR$`WQX Parameter`)))
+  chntyp <- sort(unique(c(MassWateR::paramsMWR$`Simple Parameter`, MassWateR::paramsMWR$`WQX Parameter`)))
   
   # check field names
   msg <- '\tChecking column names...'
@@ -205,10 +205,10 @@ checkMWRacc <- function(accdat, warn = TRUE){
   typ <- accdat[, c('Parameter', 'uom')]
   typ <- unique(typ)
   typ$`uom`[(is.na(typ$`uom`) | typ$`uom` == 's.u.') & typ$`Parameter` == 'pH'] <- 'blank'
-  tojn <- paramsMWR[, c('Simple Parameter', 'Units of measure')]
+  tojn <- MassWateR::paramsMWR[, c('Simple Parameter', 'Units of measure')]
   tojn <- dplyr::rename(tojn, `Parameter` = `Simple Parameter`)
   typ <- dplyr::left_join(typ, tojn, by = 'Parameter')
-  tojn <- paramsMWR[, c('WQX Parameter', 'Units of measure')] # repeat for wqx parameter names
+  tojn <- MassWateR::paramsMWR[, c('WQX Parameter', 'Units of measure')] # repeat for wqx parameter names
   tojn <- dplyr::rename(tojn, `Parameter` = `WQX Parameter`)
   typ <- dplyr::left_join(typ, tojn, by = 'Parameter')
   typ <- dplyr::rowwise(typ)

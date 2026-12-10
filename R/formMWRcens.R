@@ -29,8 +29,8 @@ formMWRcens <- function(censdat){
   # convert all parameters to simple
   out <- dplyr::mutate(censdat, # match any entries in Parameter that are WQX Parameter to Simple Parameter
                        `Parameter` = ifelse(
-                         `Parameter` %in% paramsMWR$`WQX Parameter`,
-                         paramsMWR$`Simple Parameter`[match(`Parameter`, paramsMWR$`WQX Parameter`)], 
+                         `Parameter` %in% MassWateR::paramsMWR$`WQX Parameter`,
+                         MassWateR::paramsMWR$`Simple Parameter`[match(`Parameter`, MassWateR::paramsMWR$`WQX Parameter`)], 
                          `Parameter`
                        ),
                        `Missed and Censored Records` = as.integer(`Missed and Censored Records`)

@@ -79,8 +79,8 @@ formMWRresults <- function(resdat, tzone = 'America/Jamaica'){
   # convert all characteristic names to simple
   out <- dplyr::mutate(out, # match any entries in Characteristic Name that are WQX Parameter to Simple Parameter
     `Characteristic Name` = ifelse(
-      `Characteristic Name` %in% paramsMWR$`WQX Parameter`,
-      paramsMWR$`Simple Parameter`[match(`Characteristic Name`, paramsMWR$`WQX Parameter`)], 
+      `Characteristic Name` %in% MassWateR::paramsMWR$`WQX Parameter`,
+      MassWateR::paramsMWR$`Simple Parameter`[match(`Characteristic Name`, MassWateR::paramsMWR$`WQX Parameter`)], 
       `Characteristic Name`
       )
     )

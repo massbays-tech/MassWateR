@@ -31,7 +31,7 @@ checkMWRcens <- function(censdat, warn = TRUE){
   
   # globals
   colnms <- c("Parameter", "Missed and Censored Records")
-  chntyp <- sort(unique(c(paramsMWR$`Simple Parameter`, paramsMWR$`WQX Parameter`)))
+  chntyp <- sort(unique(c(MassWateR::paramsMWR$`Simple Parameter`, MassWateR::paramsMWR$`WQX Parameter`)))
 
   # check field names
   msg <- '\tChecking column names...'

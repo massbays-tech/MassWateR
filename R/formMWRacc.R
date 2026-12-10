@@ -36,8 +36,8 @@ formMWRacc <- function(accdat){
   out <- out %>% 
     dplyr::mutate( 
       `Parameter` = ifelse(
-        `Parameter` %in% paramsMWR$`WQX Parameter`, 
-        paramsMWR$`Simple Parameter`[match(`Parameter`, paramsMWR$`WQX Parameter`)], 
+        `Parameter` %in% MassWateR::paramsMWR$`WQX Parameter`, 
+        MassWateR::paramsMWR$`Simple Parameter`[match(`Parameter`, MassWateR::paramsMWR$`WQX Parameter`)], 
         `Parameter`
         ),
       dplyr::across(-c(Parameter, uom, MDL, UQL), function(x) gsub('\u00b1', '', x)),

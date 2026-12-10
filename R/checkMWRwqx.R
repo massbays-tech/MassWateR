@@ -33,7 +33,7 @@ checkMWRwqx <- function(wqxdat, warn = TRUE){
   # globals
   colnms <- c("Parameter", "Sampling Method Context", "Method Speciation", 
               "Result Sample Fraction", "Analytical Method", "Analytical Method Context")
-  chntyp <- sort(unique(c(paramsMWR$`Simple Parameter`, paramsMWR$`WQX Parameter`)))
+  chntyp <- sort(unique(c(MassWateR::paramsMWR$`Simple Parameter`, MassWateR::paramsMWR$`WQX Parameter`)))
 
   # check field names
   msg <- '\tChecking column names...'

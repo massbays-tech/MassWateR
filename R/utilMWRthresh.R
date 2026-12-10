@@ -52,7 +52,7 @@ utilMWRthresh <- function(resdat, param, thresh, threshlab = NULL){
   }
   
   # filter thresholdMWR by param
-  out <- thresholdMWR %>% 
+  out <- MassWateR::thresholdMWR %>% 
     dplyr::filter(`Simple Parameter` == param)
 
   if(nrow(out) == 0)

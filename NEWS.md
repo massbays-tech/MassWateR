@@ -3,6 +3,7 @@
 * Removed the `"CartoDB.*"` base map options from `anlzMWRmap()` because the tiles now render with an API key watermark
 * Fixed `utilMWRhttpgrace()` leaving a connection open on every successful download. Each file is now downloaded once instead of twice, and its graceful failure behavior is unchanged
 * `anlzMWRmap()` now draws base map tiles as a single image instead of with tidyterra, which uses about a third of the memory for the same map. The appearance of the map is unchanged. The tidyterra dependency is replaced with terra, which maptiles already uses
+* Fixed an "object 'paramsMWR' not found" error when MassWateR is used by another package without being attached with `library()`. Package functions now refer to the `paramsMWR` and `thresholdMWR` datasets with `MassWateR::`
 
 # MassWateR 2.2.1
 

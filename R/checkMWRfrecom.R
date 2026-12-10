@@ -40,7 +40,7 @@ checkMWRfrecom <- function(frecomdat, warn = TRUE){
   # globals
   colnms <- c("Parameter", "Field Duplicate", "Lab Duplicate", "Field Blank", 
               "Lab Blank", "Spike/Check Accuracy", "% Completeness")
-  chntyp <- sort(unique(c(paramsMWR$`Simple Parameter`, paramsMWR$`WQX Parameter`)))
+  chntyp <- sort(unique(c(MassWateR::paramsMWR$`Simple Parameter`, MassWateR::paramsMWR$`WQX Parameter`)))
   
   # check field names
   msg <- '\tChecking column names...'

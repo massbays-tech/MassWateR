@@ -127,8 +127,8 @@ tabMWRwqx <- function(res = NULL, acc = NULL, sit = NULL, wqx = NULL, fset = NUL
   accdat <- accdat %>% 
     dplyr::mutate(
       `WQX Parameter` = ifelse(
-        Parameter %in% paramsMWR$`Simple Parameter`, 
-        paramsMWR$`WQX Parameter`[match(Parameter, paramsMWR$`Simple Parameter`)], 
+        Parameter %in% MassWateR::paramsMWR$`Simple Parameter`, 
+        MassWateR::paramsMWR$`WQX Parameter`[match(Parameter, MassWateR::paramsMWR$`Simple Parameter`)], 
         Parameter
       )
     ) %>% 
@@ -138,8 +138,8 @@ tabMWRwqx <- function(res = NULL, acc = NULL, sit = NULL, wqx = NULL, fset = NUL
   resu <- resdat %>% 
     dplyr::mutate(
       `WQX Parameter` = ifelse(
-        `Characteristic Name` %in% paramsMWR$`Simple Parameter`, 
-        paramsMWR$`WQX Parameter`[match(`Characteristic Name`, paramsMWR$`Simple Parameter`)], 
+        `Characteristic Name` %in% MassWateR::paramsMWR$`Simple Parameter`, 
+        MassWateR::paramsMWR$`WQX Parameter`[match(`Characteristic Name`, MassWateR::paramsMWR$`Simple Parameter`)], 
         `Characteristic Name`
       ), 
       `Activity Start Date` = as.character(`Activity Start Date`)

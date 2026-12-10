@@ -55,7 +55,7 @@ checkMWRresults <- function(resdat, warn = TRUE){
               "Quality Control Sample-Lab Spike", "Quality Control-Calibration Check", 
               "Quality Control-Meter Lab Duplicate", "Quality Control-Meter Lab Blank")
   dpstyp <- c('Surface', 'Bottom', 'Midwater', NA)
-  chntyp <- sort(unique(c(paramsMWR$`Simple Parameter`, paramsMWR$`WQX Parameter`)))
+  chntyp <- sort(unique(c(MassWateR::paramsMWR$`Simple Parameter`, MassWateR::paramsMWR$`WQX Parameter`)))
   unityp <- c('ft', 'm')
   restyp <- c('AQL', 'BDL')
 
@@ -266,10 +266,10 @@ checkMWRresults <- function(resdat, warn = TRUE){
     dplyr::select(-`Activity Type`)
   typ <- unique(typ)
   typ$`Result Unit`[(is.na(typ$`Result Unit`) | typ$`Result Unit` == 's.u.') & typ$`Characteristic Name` == 'pH'] <- 'blank'
-  tojn <- paramsMWR[, c('Simple Parameter', 'Units of measure')]
+  tojn <- MassWateR::paramsMWR[, c('Simple Parameter', 'Units of measure')]
   tojn <- dplyr::rename(tojn, `Characteristic Name` = `Simple Parameter`)
   typ <- dplyr::left_join(typ, tojn, by = 'Characteristic Name')
-  tojn <- paramsMWR[, c('WQX Parameter', 'Units of measure')] # repeat for wqx parameter names
+  tojn <- MassWateR::paramsMWR[, c('WQX Parameter', 'Units of measure')] # repeat for wqx parameter names
   tojn <- dplyr::rename(tojn, `Characteristic Name` = `WQX Parameter`)
   typ <- dplyr::left_join(typ, tojn, by = 'Characteristic Name')
   typ <- dplyr::filter(typ, !(is.na(`Units of measure.x`) & is.na(`Units of measure.y`)))
