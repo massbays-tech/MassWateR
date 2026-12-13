@@ -104,9 +104,8 @@ test_that("Checking useapi = TRUE with mocked API calls", {
   )
   
   mockery::stub(anlzMWRmap, "utilMWRgetnhd", function(id, bbox, dLevel, quiet) {
-    if(id == 6) return(mock_streams)
-    if(id == 9) return(mock_rivers)
-    if(id == 12) return(mock_ponds)
+    expect_equal(id, c(6, 9, 12))
+    list('6' = mock_streams, '9' = mock_rivers, '12' = mock_ponds)
   })
   
   result <- anlzMWRmap(

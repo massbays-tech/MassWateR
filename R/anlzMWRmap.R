@@ -222,24 +222,16 @@ anlzMWRmap<- function(res = NULL, param, acc = NULL, sit = NULL, fset = NULL, si
 
     if(useapi){
 
-      streamscrop <- utilMWRgetnhd(
-          id = 6,
-          bbox = dat_ext, 
-          dLevel = addwater,
-          quiet = quiet
-        )
-      riverscrop <- utilMWRgetnhd(
-          id = 9,
+      # all three layers are requested at the same time
+      nhd <- utilMWRgetnhd(
+          id = c(6, 9, 12),
           bbox = dat_ext,
           dLevel = addwater,
           quiet = quiet
         )
-      pondscrop <- utilMWRgetnhd(
-          id = 12,
-          bbox = dat_ext,
-          dLevel = addwater,
-          quiet = quiet
-        )
+      streamscrop <- nhd[['6']]
+      riverscrop <- nhd[['9']]
+      pondscrop <- nhd[['12']]
 
     }
       

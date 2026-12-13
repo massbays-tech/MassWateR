@@ -4,19 +4,23 @@
 \alias{utilMWRgetnhd}
 \title{Query NHD data from an ArcGIS REST service}
 \usage{
-utilMWRgetnhd(id, bbox, dLevel, quiet = TRUE)
+utilMWRgetnhd(id, bbox, dLevel, quiet = TRUE, timeout = 120, max_tries = 3)
 }
 \arguments{
-\item{id}{numeric for the layer ID to query, one of 6 (flowlines), 9 (areas large scale), or 12 (waterbodies large scale)}
+\item{id}{numeric for the layer ID to query, one or more of 6 (flowlines), 9 (areas large scale), or 12 (waterbodies large scale)}
 
 \item{bbox}{list for the bounding box defined with elements xmin, ymin, xmax, ymax in EPSG:4326 coordinates}
 
-\item{dLevel}{character string for the desired visibiliyt leevel, one of "high", "medium", or "low", see details}
+\item{dLevel}{character string for the desired visibility level, one of "high", "medium", or "low", see details}
 
 \item{quiet}{logical, if FALSE progress messages are printed to the console}
+
+\item{timeout}{numeric for the number of seconds to wait for each request before it fails}
+
+\item{max_tries}{numeric for the most attempts made for each request that fails with a temporary server error}
 }
 \value{
-An sf object containing the queried NHD features.
+An sf geometry object containing the queried NHD features if \code{id} is one layer, or a list of these named by layer ID if \code{id} has more than one layer.
 }
 \description{
 Query NHD data from an ArcGIS REST service
@@ -24,7 +28,9 @@ Query NHD data from an ArcGIS REST service
 \details{
 Function returns NHD spatial features from the ArcGIS REST service at \url{https://hydro.nationalmap.gov/arcgis/rest/services/nhd/MapServer}.  The function allows querying specific layers (flowlines, areas, waterbodies) within a defined bounding box and SQL filtering.
 
-The \code{dLevel} argument defines the level of detail in the retrieved data.  For \code{id = 6}, the visibilityFilter attribute is used to determine the detail level. If dLevel is "low", features with visibilityFilter >= 1,000,000 are returned; if "medium", features with visibilityFilter >= 500,000; and if "high", features >= 100,000 are returned. For \code{id = 12}, the SHAPE_Area attribute is used. If dLevel is "low", features with SHAPE_Area >= 300,000 are returned; if "medium", features with SHAPE_Area >= 85,000; and if "high", features with SHAPE_Area >= 10,000 are returned.  No additional filtering based on detail level is applied if \code{id = 9}.
+The \code{dLevel} argument defines the level of detail in the retrieved data.  For \code{id = 6}, the visibilityFilter attribute is used to determine the detail level. If dLevel is "low", features with visibilityFilter >= 1,000,000 are returned; if "medium", features with visibilityFilter >= 500,000; and if "high", features >= 250,000 are returned. For \code{id = 12}, the SHAPE_Area attribute is used. If dLevel is "low", features with SHAPE_Area >= 300,000 are returned; if "medium", features with SHAPE_Area >= 85,000; and if "high", features with SHAPE_Area >= 10,000 are returned.  No additional filtering based on detail level is applied if \code{id = 9}.
+
+Requests for more than one layer are sent at the same time. A request that fails with a temporary server error (status 429, 500, 502, 503, or 504) is tried again after a short wait, up to \code{max_tries} attempts. A request that takes longer than \code{timeout} seconds fails without trying again, because a slow query is likely to be slow again. See \code{\link{utilMWRnhdresp}} for details.
 }
 \examples{
 # Define bounding box (EPSG:4326)
@@ -50,6 +56,13 @@ area <- utilMWRgetnhd(
 
 waterbody <- utilMWRgetnhd(
   id = 12,
+  bbox = bbox,
+  dLevel = 'low'
+)
+
+# all three layers at once, returned as a list named by layer ID
+all <- utilMWRgetnhd(
+  id = c(6, 9, 12),
   bbox = bbox,
   dLevel = 'low'
 )

@@ -14,46 +14,46 @@
 #' utilMWRhttpgrace(fl)
 #' }
 utilMWRhttpgrace <- function(remote_file){
-  
-  try_GET <- function(x, ...) {
-    tryCatch(
-      httr::GET(url = x, httr::timeout(10), ...),
-      error = function(e) conditionMessage(e),
-      warning = function(w) conditionMessage(w)
-    )
-  }
-  
-  is_response <- function(x) {
-    class(x) == "response"
-  }
-  
+
   # First check internet connection
   if (!curl::has_internet()) {
     message("No internet connection.")
     return(invisible(NULL))
   }
-  # Then try for timeout problems
-  resp <- try_GET(remote_file)
-  if (!is_response(resp)) {
-    message(resp)
+
+  # Then try for timeout problems, http errors are checked below
+  req <- httr2::request(remote_file) %>%
+    httr2::req_timeout(10) %>%
+    httr2::req_error(is_error = function(resp) FALSE)
+  resp <- tryCatch(
+    httr2::req_perform(req),
+    error = function(e) e,
+    warning = function(w) w
+  )
+  if (inherits(resp, 'condition')) {
+    msg <- conditionMessage(resp)
+    if (inherits(resp$parent, 'condition'))
+      msg <- conditionMessage(resp$parent)
+    message(gsub("\\s*\\n\\s*", " ", trimws(msg)))
     return(invisible(NULL))
   }
+
   # Then stop if status > 400
-  if (httr::http_error(resp)) { 
-    httr::message_for_status(resp)
+  if (httr2::resp_is_error(resp)) {
+    message(httr2::resp_status_desc(resp), " (HTTP ", httr2::resp_status(resp), ").")
     return(invisible(NULL))
   }
-  
+
   # load if clean, from the response already downloaded
   tmp <- tempfile(fileext = '.RData')
   on.exit(unlink(tmp), add = TRUE)
-  writeBin(httr::content(resp, as = 'raw'), tmp)
+  writeBin(httr2::resp_body_raw(resp), tmp)
 
   env <- new.env()
   load(tmp, envir = env)
 
-  out <- get(gsub('\\.RData$', '', basename(resp$url)), envir = env)
+  out <- get(gsub('\\.RData$', '', basename(httr2::resp_url(resp))), envir = env)
 
   return(out)
-  
+
 }

@@ -4,6 +4,9 @@
 * Fixed `utilMWRhttpgrace()` leaving a connection open on every successful download. Each file is now downloaded once instead of twice, and its graceful failure behavior is unchanged
 * `anlzMWRmap()` now draws base map tiles as a single image instead of with tidyterra, which uses about a third of the memory for the same map. The appearance of the map is unchanged. The tidyterra dependency is replaced with terra, which maptiles already uses
 * Fixed an "object 'paramsMWR' not found" error when MassWateR is used by another package without being attached with `library()`. Package functions now refer to the `paramsMWR` and `thresholdMWR` datasets with `MassWateR::`
+* `utilMWRgetnhd()` is faster and more reliable with the NHD ArcGIS REST service. It accepts more than one layer in `id` and requests them at the same time, returning a list named by layer ID. `anlzMWRmap()` with `useapi = TRUE` now requests all three water layers at the same time. Requests that fail with a temporary server error are tried again after a short wait, up to the number of attempts in the new `max_tries` argument. Requests that take longer than the new `timeout` argument (default 120 seconds) fail with a message
+* Added `utilMWRnhdresp()`, used internally by `utilMWRgetnhd()` to check responses from the NHD service
+* The httr dependency is replaced with httr2, which is used by `utilMWRgetnhd()` and `utilMWRhttpgrace()`. httr is superseded by httr2
 
 # MassWateR 2.2.1
 
