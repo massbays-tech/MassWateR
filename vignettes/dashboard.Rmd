@@ -19,16 +19,16 @@ knitr::opts_chunk$set(
 
 ## Overview
 
-A dashboard is available to use the MassWateR workflow. The dashboard walks through the same steps described elsewhere in the vignette articles without requiring any R code (unless you're installing it first as an R package,see below).  This includes uploading and validating your data files, reviewing potential outliers, assessing data quality objectives and creating quality control reports, preparing output for the Water Quality Exchange (WQX), and visualizing your results. The dashboard can be accessed two ways.
+A dashboard is available to use the MassWateR workflow. The dashboard walks through the same steps described elsewhere in the vignette articles without requiring any R code (unless you're installing it first as an R package, see below).  This includes uploading and validating your data files, reviewing potential outliers, assessing data quality objectives and creating quality control reports, preparing output for the Water Quality Exchange (WQX), and visualizing your results. The dashboard can be accessed two ways.
 
 A hosted instance of the dashboard is available directly in a browser at <a href="https://masswater.app" target="_blank">https://masswater.app</a>.
 
 Alternatively, the dashboard is available as a companion R package, <a href="https://github.com/massbays-tech/MassWateRdash" target="_blank">MassWateRdash</a>.  Issues directly related to the dashboard and its use can be reported on that repository's <a href="https://github.com/massbays-tech/MassWateRdash/issues" target="_blank">issues page</a> (issues related to core features of the MassWateR package can be reported on the <a href="https://github.com/massbays-tech/MassWateR/issues" target="_blank">MassWateR issues page</a>). 
 
-Follow the steps below to install the MassWateRdash package and launch it directly from an R session:
+Follow the steps below to install the MassWateRdash package from <a href="https://massbays-tech.r-universe.dev" target="_blank">R-universe</a> and launch it directly from an R session.  MassWateR and the other required packages are installed at the same time:
 
 ```{r, eval = F}
-remotes::install_github("massbays-tech/MassWateRdash")
+install.packages("MassWateRdash", repos = c("https://massbays-tech.r-universe.dev", "https://cloud.r-project.org"))
 library(MassWateRdash)
 run_app()
 ```
