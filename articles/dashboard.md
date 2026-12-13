@@ -5,7 +5,7 @@
 A dashboard is available to use the MassWateR workflow. The dashboard
 walks through the same steps described elsewhere in the vignette
 articles without requiring any R code (unless you’re installing it first
-as an R package,see below). This includes uploading and validating your
+as an R package, see below). This includes uploading and validating your
 data files, reviewing potential outliers, assessing data quality
 objectives and creating quality control reports, preparing output for
 the Water Quality Exchange (WQX), and visualizing your results. The
@@ -23,12 +23,14 @@ related to core features of the MassWateR package can be reported on the
 [MassWateR issues
 page](https://github.com/massbays-tech/MassWateR/issues)).
 
-Follow the steps below to install the MassWateRdash package and launch
-it directly from an R session:
+Follow the steps below to install the MassWateRdash package from
+[R-universe](https://massbays-tech.r-universe.dev) and launch it
+directly from an R session. MassWateR and the other required packages
+are installed at the same time:
 
 ``` r
 
-remotes::install_github("massbays-tech/MassWateRdash")
+install.packages("MassWateRdash", repos = c("https://massbays-tech.r-universe.dev", "https://cloud.r-project.org"))
 library(MassWateRdash)
 run_app()
 ```

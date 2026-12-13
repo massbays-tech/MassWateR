@@ -79,7 +79,7 @@
 <p>A dashboard is available to use the MassWateR workflow. The dashboard
 walks through the same steps described elsewhere in the vignette
 articles without requiring any R code (unless you’re installing it first
-as an R package,see below). This includes uploading and validating your
+as an R package, see below). This includes uploading and validating your
 data files, reviewing potential outliers, assessing data quality
 objectives and creating quality control reports, preparing output for
 the Water Quality Exchange (WQX), and visualizing your results. The
@@ -96,10 +96,12 @@ page</a> (issues related to core features of the MassWateR package can
 be reported on the
 <a href="https://github.com/massbays-tech/MassWateR/issues" target="_blank" class="external-link">MassWateR
 issues page</a>).</p>
-<p>Follow the steps below to install the MassWateRdash package and
-launch it directly from an R session:</p>
+<p>Follow the steps below to install the MassWateRdash package from
+<a href="https://massbays-tech.r-universe.dev" target="_blank" class="external-link">R-universe</a>
+and launch it directly from an R session. MassWateR and the other
+required packages are installed at the same time:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu">remotes</span><span class="fu">::</span><span class="fu">install_github</span><span class="op">(</span><span class="st">"massbays-tech/MassWateRdash"</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"MassWateRdash"</span>, repos <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"https://massbays-tech.r-universe.dev"</span>, <span class="st">"https://cloud.r-project.org"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va">MassWateRdash</span><span class="op">)</span></span>
 <span><span class="fu">run_app</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>This opens the dashboard in your default web browser. Data are
