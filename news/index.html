@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">MassWateR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.1.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.1.9002</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -53,6 +53,10 @@
 <code><a href="../reference/anlzMWRmap.html">anlzMWRmap()</a></code> now draws base map tiles as a single image instead of with tidyterra, which uses about a third of the memory for the same map. The appearance of the map is unchanged. The tidyterra dependency is replaced with terra, which maptiles already uses</li>
 <li>Fixed an “object ‘paramsMWR’ not found” error when MassWateR is used by another package without being attached with <code><a href="https://rdrr.io/r/base/library.html" class="external-link">library()</a></code>. Package functions now refer to the <code>paramsMWR</code> and <code>thresholdMWR</code> datasets with <code>MassWateR::</code>
 </li>
+<li>
+<code><a href="../reference/utilMWRgetnhd.html">utilMWRgetnhd()</a></code> is faster and more reliable with the NHD ArcGIS REST service. It accepts more than one layer in <code>id</code> and requests them at the same time, returning a list named by layer ID. <code><a href="../reference/anlzMWRmap.html">anlzMWRmap()</a></code> with <code>useapi = TRUE</code> now requests all three water layers at the same time. Requests that fail with a temporary server error are tried again after a short wait, up to the number of attempts in the new <code>max_tries</code> argument. Requests that take longer than the new <code>timeout</code> argument (default 120 seconds) fail with a message</li>
+<li>Added <code><a href="../reference/utilMWRnhdresp.html">utilMWRnhdresp()</a></code>, used internally by <code><a href="../reference/utilMWRgetnhd.html">utilMWRgetnhd()</a></code> to check responses from the NHD service</li>
+<li>The httr dependency is replaced with httr2, which is used by <code><a href="../reference/utilMWRgetnhd.html">utilMWRgetnhd()</a></code> and <code><a href="../reference/utilMWRhttpgrace.html">utilMWRhttpgrace()</a></code>. httr is superseded by httr2</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.2.1" id="masswater-221">MassWateR 2.2.1<a class="anchor" aria-label="anchor" href="#masswater-221"></a></h2><p class="text-muted">CRAN release: 2026-02-09</p>

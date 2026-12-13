@@ -20,6 +20,26 @@
   [`library()`](https://rdrr.io/r/base/library.html). Package functions
   now refer to the `paramsMWR` and `thresholdMWR` datasets with
   `MassWateR::`
+- [`utilMWRgetnhd()`](https://massbays-tech.github.io/MassWateR/reference/utilMWRgetnhd.md)
+  is faster and more reliable with the NHD ArcGIS REST service. It
+  accepts more than one layer in `id` and requests them at the same
+  time, returning a list named by layer ID.
+  [`anlzMWRmap()`](https://massbays-tech.github.io/MassWateR/reference/anlzMWRmap.md)
+  with `useapi = TRUE` now requests all three water layers at the same
+  time. Requests that fail with a temporary server error are tried again
+  after a short wait, up to the number of attempts in the new
+  `max_tries` argument. Requests that take longer than the new `timeout`
+  argument (default 120 seconds) fail with a message
+- Added
+  [`utilMWRnhdresp()`](https://massbays-tech.github.io/MassWateR/reference/utilMWRnhdresp.md),
+  used internally by
+  [`utilMWRgetnhd()`](https://massbays-tech.github.io/MassWateR/reference/utilMWRgetnhd.md)
+  to check responses from the NHD service
+- The httr dependency is replaced with httr2, which is used by
+  [`utilMWRgetnhd()`](https://massbays-tech.github.io/MassWateR/reference/utilMWRgetnhd.md)
+  and
+  [`utilMWRhttpgrace()`](https://massbays-tech.github.io/MassWateR/reference/utilMWRhttpgrace.md).
+  httr is superseded by httr2
 
 ## MassWateR 2.2.1
 

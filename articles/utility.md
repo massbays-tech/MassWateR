@@ -360,11 +360,19 @@ function if `useapi = TRUE`, but this function can also be used directly
 to retrieve layers within a bounding box. Water features for flowlines,
 areas (rivers), or water bodies (ponds/lakes) can be retrieved using the
 `id` argument, as `id = 6`, `9`, or `12`, respectively. A bounding box
-with the 4386 CRS (Coordinate Reference System) must also be provided.
+with the 4326 CRS (Coordinate Reference System) must also be provided.
 Finally, the `dLevel` argument defines the level of detail returned with
 the data. This is the same argument as the `addwater` argument in
 [`anlzMWRmap()`](https://massbays-tech.github.io/MassWateR/reference/anlzMWRmap.md).
 Finally, download progress can be shown by setting `quiet = FALSE`.
+
+More than one layer can be retrieved at once using `id = c(6, 9, 12)`,
+as in the example below. The requests are sent at the same time and the
+output is a list of the layers named by their ID. The NHD service can be
+slow or return temporary errors. A request that fails with a temporary
+error is tried again after a short wait, up to `max_tries` attempts
+(default 3). A request that takes longer than `timeout` seconds (default
+120) fails without trying again.
 
 ``` r
 
@@ -376,35 +384,26 @@ bbox <- data.frame(
 bbox <- sf::st_as_sf(bbox, coords = c("x", "y"), crs = 4326)
 bbox <- sf::st_bbox(bbox)
 
-flowlines <- utilMWRgetnhd(
-  id = 6,
+# get flowlines (6), areas (9), and water bodies (12) at the same time
+nhd <- utilMWRgetnhd(
+  id = c(6, 9, 12),
   bbox = bbox,
   dLevel = 'high',
   quiet = FALSE
 )
 #> Querying NHD layer ID streams/flowlines with detail level 'high'...
-#>  Retrieved 850 features (offset: 0)
-#>  Total features retrieved: 850
-
-area <- utilMWRgetnhd(
-  id = 9,
-  bbox = bbox,
-  dLevel = 'high', 
-  quiet = FALSE
-)
 #> Querying NHD layer ID rivers/areas with detail level 'high'...
-#>  Retrieved 13 features (offset: 0)
-#>  Total features retrieved: 13
-
-waterbody <- utilMWRgetnhd(
-  id = 12,
-  bbox = bbox,
-  dLevel = 'high',
-  quiet = FALSE
-)
 #> Querying NHD layer ID ponds/waterbodies with detail level 'high'...
-#>  Retrieved 153 features (offset: 0)
-#>  Total features retrieved: 153
+#>  streams/flowlines: retrieved 850 features (offset: 0)
+#>  rivers/areas: retrieved 13 features (offset: 0)
+#>  ponds/waterbodies: retrieved 153 features (offset: 0)
+#>  streams/flowlines: total features retrieved: 850
+#>  rivers/areas: total features retrieved: 13
+#>  ponds/waterbodies: total features retrieved: 153
+
+flowlines <- nhd[['6']]
+area <- nhd[['9']]
+waterbody <- nhd[['12']]
 
 # plot the output using the sf package
 plot(flowlines, col = "blue", main = "Flowlines")

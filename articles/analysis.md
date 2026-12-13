@@ -581,14 +581,14 @@ area in Massachusetts as above).
 
 anlzMWRmap(res = resdat, param = "DO", acc = accdat, sit = sitdat, addwater = "medium", warn = F, useapi = TRUE, quiet = FALSE)
 #> Querying NHD layer ID streams/flowlines with detail level 'medium'...
-#>  Retrieved 860 features (offset: 0)
-#>  Total features retrieved: 860
 #> Querying NHD layer ID rivers/areas with detail level 'medium'...
-#>  Retrieved 23 features (offset: 0)
-#>  Total features retrieved: 23
 #> Querying NHD layer ID ponds/waterbodies with detail level 'medium'...
-#>  Retrieved 59 features (offset: 0)
-#>  Total features retrieved: 59
+#>  streams/flowlines: retrieved 860 features (offset: 0)
+#>  rivers/areas: retrieved 23 features (offset: 0)
+#>  ponds/waterbodies: retrieved 59 features (offset: 0)
+#>  streams/flowlines: total features retrieved: 860
+#>  rivers/areas: total features retrieved: 23
+#>  ponds/waterbodies: total features retrieved: 59
 ```
 
 ![](analysis_files/figure-html/unnamed-chunk-36-1.png)

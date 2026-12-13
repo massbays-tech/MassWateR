@@ -19,7 +19,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">MassWateR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.1.9001</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.1.9002</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -502,14 +502,14 @@ option (for the same area in Massachusetts as above).</p>
 <div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="../reference/anlzMWRmap.html">anlzMWRmap</a></span><span class="op">(</span>res <span class="op">=</span> <span class="va">resdat</span>, param <span class="op">=</span> <span class="st">"DO"</span>, acc <span class="op">=</span> <span class="va">accdat</span>, sit <span class="op">=</span> <span class="va">sitdat</span>, addwater <span class="op">=</span> <span class="st">"medium"</span>, warn <span class="op">=</span> <span class="cn">F</span>, useapi <span class="op">=</span> <span class="cn">TRUE</span>, quiet <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span></span>
 <span><span class="co">#&gt; Querying NHD layer ID streams/flowlines with detail level 'medium'...</span></span>
-<span><span class="co">#&gt;  Retrieved 860 features (offset: 0)</span></span>
-<span><span class="co">#&gt;  Total features retrieved: 860</span></span>
 <span><span class="co">#&gt; Querying NHD layer ID rivers/areas with detail level 'medium'...</span></span>
-<span><span class="co">#&gt;  Retrieved 23 features (offset: 0)</span></span>
-<span><span class="co">#&gt;  Total features retrieved: 23</span></span>
 <span><span class="co">#&gt; Querying NHD layer ID ponds/waterbodies with detail level 'medium'...</span></span>
-<span><span class="co">#&gt;  Retrieved 59 features (offset: 0)</span></span>
-<span><span class="co">#&gt;  Total features retrieved: 59</span></span></code></pre></div>
+<span><span class="co">#&gt;  streams/flowlines: retrieved 860 features (offset: 0)</span></span>
+<span><span class="co">#&gt;  rivers/areas: retrieved 23 features (offset: 0)</span></span>
+<span><span class="co">#&gt;  ponds/waterbodies: retrieved 59 features (offset: 0)</span></span>
+<span><span class="co">#&gt;  streams/flowlines: total features retrieved: 860</span></span>
+<span><span class="co">#&gt;  rivers/areas: total features retrieved: 23</span></span>
+<span><span class="co">#&gt;  ponds/waterbodies: total features retrieved: 59</span></span></code></pre></div>
 <p><img src="analysis_files/figure-html/unnamed-chunk-36-1.png" class="r-plt" alt="" width="576"></p>
 <p>For both options (<code>useapi = TRUE</code> or <code>FALSE</code>),
 the level of detail for the water bodies can be changed with the

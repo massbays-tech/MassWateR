@@ -122,6 +122,9 @@ functions. They are not to be called directly.
 - [`utilMWRlimits()`](https://massbays-tech.github.io/MassWateR/reference/utilMWRlimits.md)
   : Fill results data as BDL or AQL with appropriate values
 
+- [`utilMWRnhdresp()`](https://massbays-tech.github.io/MassWateR/reference/utilMWRnhdresp.md)
+  : Check a response from the NHD ArcGIS REST service
+
 - [`utilMWRoutlier()`](https://massbays-tech.github.io/MassWateR/reference/utilMWRoutlier.md)
   : Identify outliers in a numeric vector
 
