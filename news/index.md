@@ -40,6 +40,19 @@
   and
   [`utilMWRhttpgrace()`](https://massbays-tech.github.io/MassWateR/reference/utilMWRhttpgrace.md).
   httr is superseded by httr2
+- Water features for
+  [`anlzMWRmap()`](https://massbays-tech.github.io/MassWateR/reference/anlzMWRmap.md)
+  are now kept in memory for the rest of the R session. The layers from
+  GitHub are downloaded once instead of for every map. Results from the
+  NHD service in
+  [`utilMWRgetnhd()`](https://massbays-tech.github.io/MassWateR/reference/utilMWRgetnhd.md)
+  are reused for later requests that fall inside an area already
+  retrieved, at the same or a lower detail level. With `useapi = TRUE`,
+  [`anlzMWRmap()`](https://massbays-tech.github.io/MassWateR/reference/anlzMWRmap.md)
+  requests water features for the area around all selected sites and
+  crops them to the map, so maps of other parameters, date ranges, or
+  result attributes for the same sites use the cached features. Use
+  `options(MassWateR.cache = FALSE)` to turn off the cache
 
 ## MassWateR 2.2.1
 

@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">MassWateR</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.1.9002</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">2.2.1.9003</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -57,6 +57,7 @@
 <code><a href="../reference/utilMWRgetnhd.html">utilMWRgetnhd()</a></code> is faster and more reliable with the NHD ArcGIS REST service. It accepts more than one layer in <code>id</code> and requests them at the same time, returning a list named by layer ID. <code><a href="../reference/anlzMWRmap.html">anlzMWRmap()</a></code> with <code>useapi = TRUE</code> now requests all three water layers at the same time. Requests that fail with a temporary server error are tried again after a short wait, up to the number of attempts in the new <code>max_tries</code> argument. Requests that take longer than the new <code>timeout</code> argument (default 120 seconds) fail with a message</li>
 <li>Added <code><a href="../reference/utilMWRnhdresp.html">utilMWRnhdresp()</a></code>, used internally by <code><a href="../reference/utilMWRgetnhd.html">utilMWRgetnhd()</a></code> to check responses from the NHD service</li>
 <li>The httr dependency is replaced with httr2, which is used by <code><a href="../reference/utilMWRgetnhd.html">utilMWRgetnhd()</a></code> and <code><a href="../reference/utilMWRhttpgrace.html">utilMWRhttpgrace()</a></code>. httr is superseded by httr2</li>
+<li>Water features for <code><a href="../reference/anlzMWRmap.html">anlzMWRmap()</a></code> are now kept in memory for the rest of the R session. The layers from GitHub are downloaded once instead of for every map. Results from the NHD service in <code><a href="../reference/utilMWRgetnhd.html">utilMWRgetnhd()</a></code> are reused for later requests that fall inside an area already retrieved, at the same or a lower detail level. With <code>useapi = TRUE</code>, <code><a href="../reference/anlzMWRmap.html">anlzMWRmap()</a></code> requests water features for the area around all selected sites and crops them to the map, so maps of other parameters, date ranges, or result attributes for the same sites use the cached features. Use <code>options(MassWateR.cache = FALSE)</code> to turn off the cache</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="2.2.1" id="masswater-221">MassWateR 2.2.1<a class="anchor" aria-label="anchor" href="#masswater-221"></a></h2><p class="text-muted">CRAN release: 2026-02-09</p>

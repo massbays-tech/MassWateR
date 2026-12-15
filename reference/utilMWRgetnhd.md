@@ -71,6 +71,17 @@ again, because a slow query is likely to be slow again. See
 [`utilMWRnhdresp`](https://massbays-tech.github.io/MassWateR/reference/utilMWRnhdresp.md)
 for details.
 
+Results are kept in memory for the rest of the R session so that later
+requests for the same area do not query the service again. A cached
+result is used if it has the same layer, the same or a higher detail
+level, and its bounding box covers the requested bounding box. The
+cached features are then filtered to the requested detail level and
+clipped to the requested bounding box. For example, after a request with
+`dLevel = "high"`, requests for `"medium"` or `"low"` in the same area
+use the cached result. The ten most recently used results are kept.
+Requests that fail are not cached. Use
+`options(MassWateR.cache = FALSE)` to turn off the cache.
+
 ## Examples
 
 ``` r

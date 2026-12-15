@@ -249,6 +249,17 @@ time may be longer using the NHD ArcGIS REST service depending on the
 size of the area being queried. Set `quiet = FALSE` to see progress
 messages when using the NHD ArcGIS REST service.
 
+Water features are kept in memory for the rest of the R session, so
+later maps do not download them again. The layers from GitHub are
+downloaded once. If `useapi = TRUE`, water features are requested for
+the area around all sites in the site metadata, or only those selected
+with `site` or `locgroup`, and then cropped to the map. Later maps of
+the same sites for other parameters, date ranges, result attributes, or
+a lower `addwater` detail level can then use the cached features. See
+[`utilMWRgetnhd`](https://massbays-tech.github.io/MassWateR/reference/utilMWRgetnhd.md)
+for details. Use `options(MassWateR.cache = FALSE)` to turn off the
+cache.
+
 A base map can be plotted using the `maptype` argument. The `zoom` value
 specifies the resolution of the map. Use higher values to download map
 tiles with greater resolution, although this increases the download
