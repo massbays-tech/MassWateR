@@ -7,6 +7,7 @@
 * `utilMWRgetnhd()` is faster and more reliable with the NHD ArcGIS REST service. It accepts more than one layer in `id` and requests them at the same time, returning a list named by layer ID. `anlzMWRmap()` with `useapi = TRUE` now requests all three water layers at the same time. Requests that fail with a temporary server error are tried again after a short wait, up to the number of attempts in the new `max_tries` argument. Requests that take longer than the new `timeout` argument (default 120 seconds) fail with a message
 * Added `utilMWRnhdresp()`, used internally by `utilMWRgetnhd()` to check responses from the NHD service
 * The httr dependency is replaced with httr2, which is used by `utilMWRgetnhd()` and `utilMWRhttpgrace()`. httr is superseded by httr2
+* Water features for `anlzMWRmap()` are now kept in memory for the rest of the R session. The layers from GitHub are downloaded once instead of for every map. Results from the NHD service in `utilMWRgetnhd()` are reused for later requests that fall inside an area already retrieved, at the same or a lower detail level. With `useapi = TRUE`, `anlzMWRmap()` requests water features for the area around all selected sites and crops them to the map, so maps of other parameters, date ranges, or result attributes for the same sites use the cached features. Use `options(MassWateR.cache = FALSE)` to turn off the cache
 
 # MassWateR 2.2.1
 

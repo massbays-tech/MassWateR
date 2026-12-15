@@ -45,7 +45,9 @@
 #' The results shown on the map represent the parameter summary for each site within the date range provided by \code{dtrng}.  If \code{sumfun = "auto"} (default), the mean is used where the distribution is determined automatically from the data quality objective file for accuracy, i.e., parameters with "log" in any of the columns are summarized with the geometric mean, otherwise arithmetic. Any other valid summary function will be applied if passed to \code{sumfun} (\code{"mean"}, \code{"geomean"}, \code{"median"}, \code{"min"}, \code{"max"}), regardless of the information in the data quality objective file for accuracy. 
 #' 
 #' Using \code{addwater = "medium"} (default) will include lines and polygons of natural water bodies defined using the National Hydrography Dataset (NHD). The level of detail can be changed to low or high using \code{addwater = "low"} or \code{addwater = "high"}, respectively.  Use \code{addwater = NULL} to not show any water features. If \code{useapi = FALSE}, data layers are retrieved from GitHub from the \code{MassWateRdata} repository (Massachusetts only).  If \code{useapi = TRUE}, data layers are retrieved from the NHD ArcGIS REST service using the \code{utilMWRgetnhd} function for any location in the United States.  Note that processing time may be longer using the NHD ArcGIS REST service depending on the size of the area being queried.  Set \code{quiet = FALSE} to see progress messages when using the NHD ArcGIS REST service.
-#' 
+#'
+#' Water features are kept in memory for the rest of the R session, so later maps do not download them again.  The layers from GitHub are downloaded once.  If \code{useapi = TRUE}, water features are requested for the area around all sites in the site metadata, or only those selected with \code{site} or \code{locgroup}, and then cropped to the map.  Later maps of the same sites for other parameters, date ranges, result attributes, or a lower \code{addwater} detail level can then use the cached features.  See \code{\link{utilMWRgetnhd}} for details.  Use \code{options(MassWateR.cache = FALSE)} to turn off the cache.
+#'
 #' A base map can be plotted using the \code{maptype} argument.  The \code{zoom} value specifies the resolution of the map.  Use higher values to download map tiles with greater resolution, although this increases the download time.  The \code{maptype} argument describes the type of base map to download. Acceptable options include \code{"OpenStreetMap"}, \code{"OpenStreetMap.DE"}, \code{"OpenStreetMap.France"}, \code{"OpenStreetMap.HOT"}, \code{"OpenTopoMap"}, \code{"Esri.WorldStreetMap"}, \code{"Esri.WorldTopoMap"}, \code{"Esri.WorldImagery"}, \code{"Esri.WorldTerrain"}, \code{"Esri.WorldShadedRelief"}, \code{"Esri.OceanBasemap"}, \code{"Esri.NatGeoWorldMap"}, or \code{"Esri.WorldGrayCanvas"}. Use \code{maptype = NULL} to suppress the base map.
 #' 
 #' The area around the summarized points can be increased or decreased using the \code{buffdist} argument.  This creates a buffered area around the bounding box for the points, where the units are kilometers.  
@@ -133,21 +135,24 @@ anlzMWRmap<- function(res = NULL, param, acc = NULL, sit = NULL, fset = NULL, si
     sf::st_transform(crs = 26986) %>% 
     sf::st_zm()
 
-  # layer extent as bbox plus buffer
-  if(nrow(tomap) > 1)
-    dat_ext <- tomap %>% 
-      sf::st_bbox() %>% 
-      sf::st_as_sfc() %>% 
+  # extent of points as bbox plus buffer
+  getext <- function(pts){
+    if(nrow(pts) > 1)
+      pts <- pts %>%
+        sf::st_bbox() %>%
+        sf::st_as_sfc()
+    else
+      pts <- pts %>%
+        sf::st_as_sfc()
+    pts %>%
       sf::st_buffer(dist = units::set_units(buffdist, kilometer)) %>%
-      sf::st_transform(crs = 4326) %>% 
+      sf::st_transform(crs = 4326) %>%
       sf::st_bbox()
-  if(nrow(tomap) == 1)
-    dat_ext <- tomap %>% 
-      sf::st_as_sfc() %>% 
-      sf::st_buffer(dist = units::set_units(buffdist, kilometer)) %>%
-      sf::st_transform(crs = 4326) %>% 
-      sf::st_bbox()
-  
+  }
+
+  # layer extent
+  dat_ext <- getext(tomap)
+
   ylab <- unique(resdat$`Result Unit`)
   ttl <- utilMWRtitle(param = param, accdat = accdat, sumfun = sumfun, site = site, dtrng = dtrng, locgroup = locgroup, resultatt = resultatt)
     
@@ -193,10 +198,23 @@ anlzMWRmap<- function(res = NULL, param, acc = NULL, sit = NULL, fset = NULL, si
 
     if(!useapi){
 
-      streamsMWR <- utilMWRhttpgrace('https://github.com/massbays-tech/MassWateRdata/raw/main/data/streamsMWR.RData')
-      riversMWR <- utilMWRhttpgrace('https://github.com/massbays-tech/MassWateRdata/raw/main/data/riversMWR.RData')
-      pondsMWR <- utilMWRhttpgrace('https://github.com/massbays-tech/MassWateRdata/raw/main/data/pondsMWR.RData')
-      
+      # full layers are downloaded once and kept for the R session
+      lyrs <- list()
+      for(lyr in c('streamsMWR', 'riversMWR', 'pondsMWR')){
+        x <- NULL
+        if(utilMWRcacheon())
+          x <- mwrcache$github[[lyr]]
+        if(is.null(x)){
+          x <- utilMWRhttpgrace(paste0('https://github.com/massbays-tech/MassWateRdata/raw/main/data/', lyr, '.RData'))
+          if(!is.null(x) && utilMWRcacheon())
+            mwrcache$github[[lyr]] <- x
+        }
+        lyrs[lyr] <- list(x)
+      }
+      streamsMWR <- lyrs[['streamsMWR']]
+      riversMWR <- lyrs[['riversMWR']]
+      pondsMWR <- lyrs[['pondsMWR']]
+
       dat_ext <- dat_ext %>% 
         sf::st_as_sfc() %>% 
         sf::st_transform(crs = 26986) %>% 
@@ -222,16 +240,44 @@ anlzMWRmap<- function(res = NULL, param, acc = NULL, sit = NULL, fset = NULL, si
 
     if(useapi){
 
+      # water features are requested for the area around all sites in the
+      # site metadata, or those selected by site or locgroup, so a cached
+      # result covers maps of other parameters, dates, or result attributes
+      allsit <- sitdat
+      if(!is.null(site))
+        allsit <- dplyr::filter(allsit, `Monitoring Location ID` %in% site)
+      if(!is.null(locgroup))
+        allsit <- dplyr::filter(allsit, `Location Group` %in% locgroup)
+      allsit <- allsit %>%
+        dplyr::filter(!is.na(`Monitoring Location Longitude`) & !is.na(`Monitoring Location Latitude`)) %>%
+        dplyr::distinct(`Monitoring Location ID`, .keep_all = TRUE) %>%
+        sf::st_as_sf(coords = c('Monitoring Location Longitude', 'Monitoring Location Latitude'), crs = crs) %>%
+        sf::st_transform(crs = 26986) %>%
+        sf::st_zm()
+      wat_ext <- dat_ext
+      if(nrow(allsit) > 0){
+        all_ext <- getext(allsit)
+        wat_ext[c('xmin', 'ymin')] <- pmin(dat_ext[c('xmin', 'ymin')], all_ext[c('xmin', 'ymin')])
+        wat_ext[c('xmax', 'ymax')] <- pmax(dat_ext[c('xmax', 'ymax')], all_ext[c('xmax', 'ymax')])
+      }
+
       # all three layers are requested at the same time
       nhd <- utilMWRgetnhd(
           id = c(6, 9, 12),
-          bbox = dat_ext,
+          bbox = wat_ext,
           dLevel = addwater,
           quiet = quiet
         )
-      streamscrop <- nhd[['6']]
-      riverscrop <- nhd[['9']]
-      pondscrop <- nhd[['12']]
+
+      # crop to the map extent
+      cropext <- function(x){
+        if(is.null(x) || length(x) == 0 || identical(wat_ext, dat_ext))
+          return(x)
+        suppressMessages(suppressWarnings(sf::st_intersection(x, sf::st_as_sfc(dat_ext))))
+      }
+      streamscrop <- cropext(nhd[['6']])
+      riverscrop <- cropext(nhd[['9']])
+      pondscrop <- cropext(nhd[['12']])
 
     }
       

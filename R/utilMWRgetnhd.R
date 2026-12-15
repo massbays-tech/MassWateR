@@ -15,6 +15,8 @@
 #'
 #' Requests for more than one layer are sent at the same time. A request that fails with a temporary server error (status 429, 500, 502, 503, or 504) is tried again after a short wait, up to \code{max_tries} attempts. A request that takes longer than \code{timeout} seconds fails without trying again, because a slow query is likely to be slow again. See \code{\link{utilMWRnhdresp}} for details.
 #'
+#' Results are kept in memory for the rest of the R session so that later requests for the same area do not query the service again.  A cached result is used if it has the same layer, the same or a higher detail level, and its bounding box covers the requested bounding box.  The cached features are then filtered to the requested detail level and clipped to the requested bounding box.  For example, after a request with \code{dLevel = "high"}, requests for \code{"medium"} or \code{"low"} in the same area use the cached result.  The ten most recently used results are kept.  Requests that fail are not cached.  Use \code{options(MassWateR.cache = FALSE)} to turn off the cache.
+#'
 #' @return An sf geometry object containing the queried NHD features if \code{id} is one layer, or a list of these named by layer ID if \code{id} has more than one layer.
 #' @export
 #'
@@ -62,8 +64,29 @@ utilMWRgetnhd <- function(id, bbox, dLevel, quiet = TRUE, timeout = 120, max_tri
 
   idlab <- c('6' = 'streams/flowlines', '9' = 'rivers/areas', '12' = 'ponds/waterbodies')
 
+  # clip features to the bounding box, attributes are the same for each part
+  bbsfc <- sf::st_as_sfc(bbox, crs = 4326)
+  clipbb <- function(x){
+    if(NROW(x) == 0)
+      return(x)
+    x %>%
+      sf::st_make_valid() %>%
+      sf::st_intersection(bbsfc) %>%
+      suppressWarnings() %>%
+      sf::st_make_valid()
+  }
+
+  # layers with cached features that cover the bounding box, at the same or a
+  # higher detail level
+  bb <- as.numeric(bbox[c('xmin', 'ymin', 'xmax', 'ymax')])
+  cached <- stats::setNames(lapply(id, utilMWRcachenhdget, dLevel = dLevel, bb = bb), id)
+  idqry <- id[sapply(cached, is.null)]
+
   if(!quiet){
-    for(i in id)
+    for(i in setdiff(id, idqry))
+      message("Using cached NHD layer ID ", idlab[[i]], " with detail level '", dLevel, "'",
+              ifelse(cached[[i]]$dLevel != dLevel, paste0(" from detail level '", cached[[i]]$dLevel, "'"), ""))
+    for(i in idqry)
       message("Querying NHD layer ID ", idlab[[i]], " with detail level '", dLevel, "'...")
   }
 
@@ -84,18 +107,15 @@ utilMWRgetnhd <- function(id, bbox, dLevel, quiet = TRUE, timeout = 120, max_tri
     # setup clause, out fields
     clause <- "1=1"
     outfields <- "OBJECTID" # have to return at least one field for 9
+    thr <- utilMWRnhdthr(i, dLevel)
     if(i == '6'){
-      outfields <- "visibilityFilter"
-      clause <- paste0("fcode IN (46006, 55800) AND visibilityFilter >= ",
-                       format(ifelse(dLevel == 'low', 1000000,
-                              ifelse(dLevel == 'medium', 500000, 250000)), scientific = FALSE))
+      outfields <- thr$field
+      clause <- paste0("fcode IN (46006, 55800) AND ", thr$field, " >= ", format(thr$value, scientific = FALSE))
     }
 
     if(i == '12'){
-      outfields <- 'SHAPE_Area'
-      clause <- paste0("ftype IN (390, 493) AND SHAPE_Area >= ",
-                       format(ifelse(dLevel == 'low', 300000,
-                              ifelse(dLevel == 'medium', 85000, 10000)), scientific = FALSE))
+      outfields <- thr$field
+      clause <- paste0("ftype IN (390, 493) AND ", thr$field, " >= ", format(thr$value, scientific = FALSE))
     }
 
     httr2::request(paste0(base_url, "/", i, "/query")) %>%
@@ -119,7 +139,7 @@ utilMWRgetnhd <- function(id, bbox, dLevel, quiet = TRUE, timeout = 120, max_tri
   }
 
   # one job per page of each layer, all layers start at the first page
-  jobs <- lapply(id, function(i) list(id = i, offset = 0, tries = 1))
+  jobs <- lapply(idqry, function(i) list(id = i, offset = 0, tries = 1))
   all_features <- stats::setNames(vector('list', length(id)), id)
 
   while(length(jobs) > 0){
@@ -175,25 +195,43 @@ utilMWRgetnhd <- function(id, bbox, dLevel, quiet = TRUE, timeout = 120, max_tri
   # Combine all features for each layer
   out <- lapply(id, function(i){
 
+    # cached features, filtered if from a higher detail level and clipped if
+    # they cover a larger area
+    if(!is.null(cached[[i]])){
+      out <- cached[[i]]$geom
+      thr <- utilMWRnhdthr(i, dLevel)
+      if(cached[[i]]$dLevel != dLevel && !is.null(thr) && nrow(out) > 0)
+        out <- out[out[[thr$field]] >= thr$value, ]
+      if(!identical(cached[[i]]$bb, bb))
+        out <- clipbb(out)
+      return(sf::st_geometry(out))
+    }
+
     feats <- all_features[[i]]
 
     if (length(feats) > 0) {
       out <- do.call(rbind, feats)
       if(!quiet)
         message("\t", idlab[[i]], ": total features retrieved: ", nrow(out))
-      out <- out %>%
-        sf::st_geometry() %>%
-        sf::st_make_valid() %>%
-        sf::st_intersection(sf::st_as_sfc(bbox, crs = 4326)) %>%
-        sf::st_make_valid()
+
+      # keep the field for the detail level so the cache can serve lower levels
+      thr <- utilMWRnhdthr(i, dLevel)
+      fld <- character(0)
+      if(!is.null(thr)){
+        names(out)[tolower(names(out)) == tolower(thr$field)] <- thr$field
+        fld <- intersect(thr$field, names(out))
+      }
+      out <- out[, fld] %>%
+        clipbb()
     } else {
-      out <- sf::st_sf(geometry = sf::st_sfc(crs = 4326)) %>%
-        sf::st_geometry()
+      out <- sf::st_sf(geometry = sf::st_sfc(crs = 4326))
       if(!quiet)
         message("\t", idlab[[i]], ": no features found")
     }
 
-    out
+    utilMWRcachenhdset(i, dLevel, bb, out)
+
+    sf::st_geometry(out)
 
   })
   names(out) <- id
