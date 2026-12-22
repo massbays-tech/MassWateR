@@ -44,7 +44,7 @@
 #' # table as individual
 #' tabMWRacc(res = respth, acc = accpth, frecom = frecompth, type = 'individual', 
 #'      accchk = 'Field Blanks')
-tabMWRacc <- function(res = NULL, acc = NULL, frecom = NULL, fset = NULL, runchk = TRUE, warn = TRUE, accchk = c('Field Blanks', 'Lab Blanks', 'Field Duplicates', 'Lab Duplicates', 'Lab Spikes / Instrument Checks'), type = c('individual', 'summary', 'percent'), pass_col = '#57C4AD', fail_col = '#DB4325', suffix = '%', caption = TRUE){
+tabMWRacc <- function(res = NULL, acc = NULL, frecom = NULL, fset = NULL, runchk = TRUE, warn = TRUE, accchk = c('Field Blanks', 'Lab Blanks', 'Field Duplicates', 'Lab Duplicates', 'Lab Spikes / Instrument Checks'), type = c('individual', 'summary', 'percent'), pass_col = '#c7f2f2', fail_col = '#f7c3b6', suffix = '%', caption = TRUE){
 
   utilMWRinputcheck(mget(ls()))
   
