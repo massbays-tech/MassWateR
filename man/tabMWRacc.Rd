@@ -14,8 +14,8 @@ tabMWRacc(
   accchk = c("Field Blanks", "Lab Blanks", "Field Duplicates", "Lab Duplicates",
     "Lab Spikes / Instrument Checks"),
   type = c("individual", "summary", "percent"),
-  pass_col = "#57C4AD",
-  fail_col = "#DB4325",
+  pass_col = "#c7f2f2",
+  fail_col = "#f7c3b6",
   suffix = "\%",
   caption = TRUE
 )
